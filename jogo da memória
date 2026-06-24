@@ -1,0 +1,162 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyO07j8uBL/3b5R3XCzrxw0d",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/diogo-d-ramos/ed-digital-9c/blob/main/jogo%20da%20mem%C3%B3ria\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "604159f6",
+        "outputId": "d52f1bd9-bee3-45fe-ac42-48267a33089f"
+      },
+      "source": [
+        "import random\n",
+        "import time\n",
+        "from IPython.display import clear_output\n",
+        "\n",
+        "def generate_sequence(length):\n",
+        "    \"\"\"Generates a random sequence of digits of a given length.\"\"\"\n",
+        "    return [random.randint(0, 9) for _ in range(length)]\n",
+        "\n",
+        "def get_user_input_with_timeout(timeout):\n",
+        "    \"\"\"Gets user input for the sequence within a specified timeout.\n",
+        "    Returns a list of integers, None if timeout, or 'INVALID_INPUT' for format errors.\n",
+        "    \"\"\"\n",
+        "    start_time = time.time()\n",
+        "    user_input_str = input(\"Sua sequência: \") # Prompt for user to type\n",
+        "    elapsed_time = time.time() - start_time\n",
+        "\n",
+        "    if elapsed_time > timeout:\n",
+        "        return None # Indicate timeout\n",
+        "\n",
+        "    try:\n",
+        "        return [int(x) for x in user_input_str.split()]\n",
+        "    except ValueError:\n",
+        "        return 'INVALID_INPUT' # Indicate invalid format\n",
+        "\n",
+        "def play_memory_game():\n",
+        "    max_rounds = 10\n",
+        "    current_round = 1\n",
+        "    sequence_length = 1\n",
+        "    time_limit = 5 # Initial total time limit for input, including visual countdown\n",
+        "\n",
+        "    while current_round <= max_rounds:\n",
+        "        clear_output(wait=True)\n",
+        "        print(f\"\\n--- Rodada {current_round} / {max_rounds} ---\")\n",
+        "        print(f\"Nível de dificuldade: Sequência de {sequence_length} dígitos\\n\")\n",
+        "\n",
+        "        sequence = generate_sequence(sequence_length)\n",
+        "        print(\"Lembre-se da sequência:\")\n",
+        "        print(\" \".join(map(str, sequence)))\n",
+        "        time.sleep(3) # Display sequence for 3 seconds\n",
+        "        clear_output(wait=True)\n",
+        "\n",
+        "        visual_countdown_duration = 3 # Seconds for the visual 'prepare' countdown\n",
+        "\n",
+        "        # Calculate the actual duration for the visual countdown.\n",
+        "        # It should not be longer than the total time_limit minus a minimum typing buffer (e.g., 1 second).\n",
+        "        # This ensures the user always has at least some time to type after the countdown.\n",
+        "        effective_visual_countdown_duration = min(visual_countdown_duration, max(0, time_limit - 1))\n",
+        "\n",
+        "        if effective_visual_countdown_duration > 0:\n",
+        "            print(f\"Prepare-se para digitar a sequência de {sequence_length} dígitos!\")\n",
+        "            for i in range(effective_visual_countdown_duration, 0, -1):\n",
+        "                clear_output(wait=True) # Clear to show the next number in countdown\n",
+        "                print(f\"Prepare-se para digitar a sequência de {sequence_length} dígitos!\") # Re-print header\n",
+        "                print(f\"O tempo para digitar (total de {time_limit} segundos) começa em: {i}...\")\n",
+        "                time.sleep(1)\n",
+        "            clear_output(wait=True) # Clear after the last countdown number\n",
+        "\n",
+        "        # The time actually allowed for the user to *type* after the visual countdown.\n",
+        "        # This is passed to get_user_input_with_timeout for its internal timing.\n",
+        "        time_for_user_input = time_limit - effective_visual_countdown_duration\n",
+        "\n",
+        "        print(f\"DIGITE AGORA! Você tem {time_for_user_input} segundos para digitar a sequência. Digite cada número separado por espaço.\")\n",
+        "        user_attempt = get_user_input_with_timeout(time_for_user_input)\n",
+        "\n",
+        "        if user_attempt is None:\n",
+        "            print(\"Tempo esgotado! Game Over!\") # Specific message for timeout\n",
+        "            print(\"Reiniciando o jogo...\")\n",
+        "            play_memory_game() # Restart the game\n",
+        "            return\n",
+        "        elif user_attempt == 'INVALID_INPUT':\n",
+        "            print(\"Entrada inválida. Por favor, digite apenas números separados por espaços. Game Over!\") # Specific message for invalid input\n",
+        "            print(\"Reiniciando o jogo...\")\n",
+        "            play_memory_game() # Restart the game\n",
+        "            return\n",
+        "\n",
+        "        if user_attempt == sequence:\n",
+        "            print(\"Correto! Próxima rodada.\")\n",
+        "            current_round += 1\n",
+        "            sequence_length += 1\n",
+        "            time_limit += 1 # Increase total time limit by 1 second for next round\n",
+        "            time.sleep(2)\n",
+        "        else:\n",
+        "            print(f\"Errado! A sequência correta era: {\" \".join(map(str, sequence))}. Game Over!\")\n",
+        "            print(\"Reiniciando o jogo...\")\n",
+        "            play_memory_game() # Restart the game\n",
+        "            return\n",
+        "\n",
+        "    print(\"Parabéns! Você ganhou!\")\n",
+        "\n",
+        "play_memory_game()"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "DIGITE AGORA! Você tem 2 segundos para digitar a sequência. Digite cada número separado por espaço.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "eb1ab1c4"
+      },
+      "source": [
+        "This code implements the memory game logic:\n",
+        "\n",
+        "*   **`generate_sequence(length)`**: Creates a list of random digits for the sequence.\n",
+        "*   **`get_user_input_with_timeout(sequence_length, timeout)`**: Prompts the user for input with a countdown. If the user doesn't enter the sequence within the `timeout` or provides invalid input, it returns `None`.\n",
+        "*   **`play_memory_game()`**: This is the main game loop.\n",
+        "    *   It initializes the game parameters (`max_rounds`, `current_round`, `sequence_length`, `time_limit`).\n",
+        "    *   In each round, it clears the output, generates a sequence, displays it for 3 seconds, then clears the output again before asking for user input.\n",
+        "    *   If the user's input matches the sequence, the game proceeds to the next round, increasing the sequence length and the time limit.\n",
+        "    *   If the input is incorrect or the time runs out, the game announces \"Game Over!\" and restarts itself.\n",
+        "    *   If the user completes all `max_rounds`, they win!\n",
+        "\n",
+        "To start the game, uncomment the last line `# play_memory_game()` and run the cell."
+      ]
+    }
+  ]
+}
